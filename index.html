@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalimba</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="kalimba">
+        <div class="decor"></div>
+        <div class="decor-hole1"></div>
+        <div class="decor-hole2"></div>
+        <div class="decor-hole3"></div>
+
+       <div class="notes">
+            <div class="D6" data-note="D6" data-freq="1174.66">D6</div>
+            <div class="B5" data-note="B5" data-freq="987.77">B5</div>
+            <div class="G5" data-note="G5" data-freq="783.99">G5</div>
+            <div class="E5" data-note="E5" data-freq="659.25">E5</div>
+            <div class="C5" data-note="C5" data-freq="523.25">C5</div>
+            <div class="A4" data-note="A4" data-freq="440.00">A4</div>
+            <div class="F4" data-note="F4" data-freq="349.23">F4</div>
+            <div class="D4" data-note="D4" data-freq="293.66">D4</div>
+            <div class="C4" data-note="C4" data-freq="261.63">C4</div>
+            <div class="E4" data-note="E4" data-freq="329.63">E4</div>
+            <div class="G4" data-note="G4" data-freq="392.00">G4</div>
+            <div class="B4" data-note="B4" data-freq="493.88">B4</div>
+            <div class="D5" data-note="D5" data-freq="587.33">D5</div>
+            <div class="F5" data-note="F5" data-freq="698.46">F5</div>
+            <div class="A5" data-note="A5" data-freq="880.00">A5</div>
+            <div class="C6" data-note="C6" data-freq="1046.50">C6</div>
+            <div class="E6" data-note="E6" data-freq="1318.51">E6</div>
+        </div>
+
+        <div class="hole"></div>
+        <div class="gold-plate">
+            <p class="plate-text">kalimba</p>
+        </div>
+    </div>
+
+    <script>
+        function midiToFreq(midi, tuneCents = 0) {
+            return 440 * Math.pow(2, (midi + tuneCents / 100 - 69) / 12);
+        }
+
+        // Groups from the FreePats Kalimba SFZ file (base folder: "sounds/")
+        const GROUPS = [
+            {
+                baseFreq: midiToFreq(53, 0),
+                files: [
+                    "sounds/samples/F3_01.wav",
+                    "sounds/samples/F3_03.wav",
+                    "sounds/samples/F3_04.wav",
+                    "sounds/samples/F3_05.wav"
+                ]
+            },
+            {
+                baseFreq: midiToFreq(60, 25),
+                files: [
+                    "sounds/samples/1_01.wav",
+                    "sounds/samples/1_02.wav",
+                    "sounds/samples/1_03.wav",
+                    "sounds/samples/1_04.wav",
+                    "sounds/samples/1_05.wav"
+                ]
+            },
+            {
+                baseFreq: midiToFreq(63, 5),
+                files: [
+                    "sounds/samples/2_01.wav",
+                    "sounds/samples/2_02.wav",
+                    "sounds/samples/2_03.wav",
+                    "sounds/samples/2_04.wav",
+                    "sounds/samples/2_05.wav"
+                ]
+            },
+            {
+                baseFreq: midiToFreq(64, -40),
+                files: [
+                    "sounds/samples/3_01.wav",
+                    "sounds/samples/3_02.wav",
+                    "sounds/samples/3_03.wav",
+                    "sounds/samples/3_04.wav",
+                    "sounds/samples/3_05.wav",
+                    "sounds/samples/3_06.wav",
+                    "sounds/samples/3_07.wav"
+                ]
+            },
+            {
+                baseFreq: midiToFreq(67, 7),
+                files: [
+                    "sounds/samples/4_01.wav",
+                    "sounds/samples/4_02.wav",
+                    "sounds/samples/4_03.wav",
+                    "sounds/samples/4_04.wav",
+                    "sounds/samples/4_05.wav",
+                    "sounds/samples/4_06.wav",
+                    "sounds/samples/4_07.wav"
+                ]
+            },
+            {
+                baseFreq: midiToFreq(68, 17),
+                files: [
+                    "sounds/samples/5_01.wav",
+                    "sounds/samples/5_02.wav",
+                    "sounds/samples/5_03.wav",
+                    "sounds/samples/5_04.wav",
+                    "sounds/samples/5_05.wav",
+                    "sounds/samples/5_06.wav",
+                    "sounds/samples/5_07.wav"
+                ]
+            },
+            {
+                baseFreq: midiToFreq(72, 22),
+                files: [
+                    "sounds/samples/6_01.wav",
+                    "sounds/samples/6_02.wav",
+                    "sounds/samples/6_03.wav",
+                    "sounds/samples/6_04.wav",
+                    "sounds/samples/6_05.wav"
+                ]
+            },
+            {
+                baseFreq: midiToFreq(73, -15),
+                files: [
+                    "sounds/samples/7_01.wav",
+                    "sounds/samples/7_02.wav",
+                    "sounds/samples/7_03.wav",
+                    "sounds/samples/7_04.wav",
+                    "sounds/samples/7_05.wav"
+                ]
+            }
+        ];
+
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        const audioCtx = new AudioContextClass();
+
+        const loadedGroups = GROUPS.map((group) => ({
+            baseFreq: group.baseFreq,
+            buffers: [],
+            seqIndex: 0
+        }));
+
+        GROUPS.forEach((group, idx) => {
+            group.files.forEach(async (url) => {
+                try {
+                    const res = await fetch(url);
+                    if (!res.ok) return;
+                    const arrBuf = await res.arrayBuffer();
+                    const decoded = await audioCtx.decodeAudioData(arrBuf);
+                    loadedGroups[idx].buffers.push(decoded);
+                } catch (_) {
+                    // Ignore missing optional files
+                }
+            });
+        });
+
+        function findClosestGroup(targetFreq) {
+            const available = loadedGroups.filter((g) => g.buffers.length > 0);
+            if (!available.length) return null;
+
+            return available.reduce((best, g) => {
+                const diff = Math.abs(Math.log2(g.baseFreq / targetFreq));
+                const bestDiff = Math.abs(Math.log2(best.baseFreq / targetFreq));
+                return diff < bestDiff ? g : best;
+            });
+        }
+
+        function playKalimbaSample(targetFreq) {
+            if (audioCtx.state === "suspended") {
+                audioCtx.resume();
+            }
+
+            const group = findClosestGroup(targetFreq);
+            if (!group) return;
+
+            const buffer = group.buffers[group.seqIndex % group.buffers.length];
+            group.seqIndex++;
+
+            const source = audioCtx.createBufferSource();
+            source.buffer = buffer;
+            source.playbackRate.value = targetFreq / group.baseFreq;
+            source.connect(audioCtx.destination);
+            source.start();
+        }
+
+        document.querySelectorAll(".notes div").forEach((tine) => {
+            tine.addEventListener("pointerdown", () => {
+                const freq = parseFloat(tine.dataset.freq);
+                playKalimbaSample(freq);
+
+                tine.classList.add("is-playing");
+                setTimeout(() => tine.classList.remove("is-playing"), 130);
+            });
+        });
+    </script>
